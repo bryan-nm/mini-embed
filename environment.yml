@@ -1,0 +1,28 @@
+# Conda environment for mini-embed.
+#
+# Create / update:
+#   conda env create -f environment.yml
+#   conda env update -f environment.yml --prune
+#   conda activate mini-embed
+#
+# On Mac (Apple Silicon) the default pip torch wheel includes MPS support.
+# On a CUDA host, replace the `torch>=2.4` line under `pip:` with the matching
+# pytorch.org wheel, e.g.:
+#   --extra-index-url https://download.pytorch.org/whl/cu121
+#   torch>=2.4
+# (and optionally add `xformers` for the faster FFN/attention path; the code
+#  falls back to a pure-PyTorch stub when xformers is unavailable).
+
+name: mini-embed
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy>=1.24
+  - pyyaml>=6.0          # AMPLIFY's amplify.py imports yaml at module load time
+  - pip:
+      - torch>=2.4
+      - transformers>=4.40
+      - tokenizers>=0.15
+      - safetensors>=0.4
