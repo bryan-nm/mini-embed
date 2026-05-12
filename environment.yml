@@ -19,10 +19,12 @@ channels:
 dependencies:
   - python=3.11
   - pip
-  - numpy>=1.24
-  - pyyaml>=6.0          # AMPLIFY's amplify.py imports yaml at module load time
   - pip:
+      # Everything is pip-installed so we share torch's bundled OpenMP and
+      # avoid the libomp/llvm-openmp duplicate-load conflict on macOS.
       - torch>=2.4
       - transformers>=4.40
       - tokenizers>=0.15
       - safetensors>=0.4
+      - numpy>=1.24
+      - pyyaml>=6.0     # AMPLIFY's amplify.py imports yaml at module load time

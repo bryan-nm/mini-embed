@@ -90,10 +90,19 @@ def encode_text_batch(
 # ---------------------------------------------------------------------------
 def load_protein_encoder(path: str, device: torch.device):
     install_xformers_stub_if_missing()
+    import sys as _sys
     from transformers import AutoModel, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(path, trust_remote_code=True)
     model = AutoModel.from_pretrained(path, trust_remote_code=True).eval().to(device)
+
+    # AMPLIFY stores its RoPE cache as a plain attribute (not a registered
+    # buffer), which transformers' meta-tensor loader leaves on the meta device.
+    # Re-materialize it from the module's own precompute_freqs_cis().
+    amp_mod = _sys.modules[type(model).__module__]
+    head_dim = model.config.hidden_size // model.config.num_attention_heads
+    model.freqs_cis = amp_mod.precompute_freqs_cis(head_dim, model.config.max_length).to(device)
+
     for p in model.parameters():
         p.requires_grad_(False)
     return model, tok
